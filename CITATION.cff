@@ -1,0 +1,21 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it as below."
+type: software
+title: "A Lean 4 formalization of the eighth Dedekind number"
+abstract: >-
+  Lean 4 proofs that the eighth Dedekind number M(8), the number of monotone
+  Boolean functions of 8 variables, equals 56130437228687557907788, and that
+  M(10) is congruent to 10816 modulo 75600. The numerical theorems use
+  native_decide.
+authors:
+  - family-names: Ashkenazi
+    given-names: Rotem
+version: 1.0.0
+license: Apache-2.0
+repository-code: "https://github.com/rotem4997/dedekind-m8-lean"
+keywords:
+  - Dedekind numbers
+  - monotone Boolean functions
+  - antichains
+  - Lean 4
+  - formal verification

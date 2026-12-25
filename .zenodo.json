@@ -1,0 +1,26 @@
+{
+  "title": "A Lean 4 formalization of the eighth Dedekind number",
+  "upload_type": "software",
+  "description": "<p>Lean 4 proofs, built on Mathlib, of two statements about Dedekind numbers. M(n) is the number of monotone Boolean functions of n variables, equivalently the number of antichains of subsets of an n-element set.</p><ul><li>M(8) = 56130437228687557907788 (the value was first computed by D. Wiedemann, 1991).</li><li>M(10) &equiv; 10816 (mod 75600).</li></ul><p>Both are proved from the definition. The general theorems use only Lean's three standard axioms. The numerical theorems also use <code>native_decide</code> (19 steps for M(8), 167 for M(10)), so they trust Lean's compiler and runtime in addition to its kernel.</p><p>To the best of our knowledge, M(8) has not previously been formally verified in Lean or any other proof assistant; the largest previously verified value we are aware of is M(7) (Fichte&ndash;Szeider, 2026).</p><p><strong>AI disclosure.</strong> The author proposed ideas, chose the directions and guided the work. An AI system (Claude, Anthropic) wrote the Lean code, worked out the detailed arguments and proofs, did the computations and drafted the text. The code and the proofs have not been checked in full by a human expert. The author takes full responsibility for the content.</p>",
+  "creators": [
+    { "name": "Ashkenazi, Rotem" }
+  ],
+  "license": "Apache-2.0",
+  "access_right": "open",
+  "language": "eng",
+  "keywords": [
+    "Dedekind numbers",
+    "monotone Boolean functions",
+    "antichains",
+    "free distributive lattice",
+    "Lean 4",
+    "Mathlib",
+    "formal verification"
+  ],
+  "related_identifiers": [
+    { "identifier": "arXiv:2304.00895", "relation": "cites", "scheme": "arxiv" },
+    { "identifier": "arXiv:2610.36196", "relation": "cites", "scheme": "arxiv" },
+    { "identifier": "arXiv:2611.13887", "relation": "cites", "scheme": "arxiv" },
+    { "identifier": "10.1007/BF00385808", "relation": "cites", "scheme": "doi" }
+  ]
+}

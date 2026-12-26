@@ -1,21 +1,28 @@
-# The eighth Dedekind number in Lean 4
+# Dedekind numbers in Lean 4: M(8) exactly, M(10) modulo 302400
 
 `M(n)` is the number of monotone Boolean functions of `n` variables. It is also the number of antichains of subsets of an
 `n`-element set. This repository contains Lean 4 proofs, on top of Mathlib, of
 
 - **`M(8) = 56130437228687557907788`**, and
-- **`M(10) ≡ 10816 (mod 75600)`**.
+- **`M(10) ≡ 48 (mod 64)`**, and with it **`M(10) ≡ 237616 (mod 302400)`**, where 302400 = 2^6 · 3^3 · 5^2 · 7.
 
-Both are proved from the definition. The first statement uses only Lean core and Mathlib definitions ([`Main.lean`](Main.lean)):
+All are proved from the definition. The exact value of `M(10)` is not known. The statements use only Lean core and Mathlib definitions, for example
+([`Main.lean`](Main.lean) and [`Dedekind/Main64.lean`](Dedekind/Main64.lean)):
 
 ```lean
 theorem dedekind_eight [Fintype {f : (Fin 8 → Bool) → Bool // Monotone f}] :
     Fintype.card {f : (Fin 8 → Bool) → Bool // Monotone f} = 56130437228687557907788
+
+theorem natCard_monotone_ten_modEq_64 :
+    Nat.card {f : (Fin 10 → Bool) → Bool // Monotone f} ≡ 48 [MOD 64]
 ```
 
 The value of `M(8)` is due to Wiedemann (1991); the formal proof is what is new here. To the best of our knowledge, `M(8)` has not
 previously been formally verified in Lean or any other proof assistant; the largest previously verified value we are aware of is
 `M(7)` (Fichte–Szeider, 2026).
+
+For `M(10)` modulo 64, we are not aware of an earlier statement. The residues modulo 16, 27, 25, 32 and 7 were public before; see
+[Credits](#credits). Version 1.0.0 proved `M(10)` modulo 75600; see [CHANGELOG.md](CHANGELOG.md).
 
 ## AI disclosure
 
@@ -31,12 +38,17 @@ The rebuilds, axiom counts and negative controls reported below were also run by
 |---|---|---|
 | `M(8)` as a number of monotone functions | `card_monotone_eight`, `natCard_monotone_eight` | `Dedekind/Main8.lean` |
 | `M(8)` as a number of antichains | `card_antichain_eight` | `Dedekind/Main8.lean` |
-| `M(10)` mod 75600, monotone functions | `card_monotone_ten_modEq`, `natCard_monotone_ten_modEq` | `Dedekind/Main10.lean` |
-| `M(10)` mod 75600, antichains | `card_antichain_ten_modEq` | `Dedekind/Main10.lean` |
+| `M(10)` ≡ 48 (mod 64) | `natCard_monotone_ten_modEq_64` | `Dedekind/Main64.lean` |
+| `M(10)` ≡ 237616 (mod 302400), monotone functions | `card_monotone_ten_modEq_302400`, `natCard_monotone_ten_modEq_302400` | `Dedekind/Main64.lean` |
+| `M(10)` ≡ 237616 (mod 302400), antichains | `card_antichain_ten_modEq_302400` | `Dedekind/Main64.lean` |
+| `M(10)` ≡ 86416 (mod 151200) | `natCard_monotone_ten_modEq_151200` and two more forms | `Dedekind/Main32.lean` |
+| 16 divides `M(10)` and 32 does not | `natCard_monotone_ten_two_adic` | `Dedekind/Main32.lean` |
+| `M(10)` ≡ 10816 (mod 75600) | `natCard_monotone_ten_modEq` and two more forms | `Dedekind/Main10.lean` |
 | `M(10)` ≡ 0 (mod 16), 16 (mod 27), 16 (mod 25), 1 (mod 7) | `main` in each file | `Dedekind/Data/M10mod16`, `M10mod27`, `M10mod25`, `M10mod7` |
 | `M(7) = 2414682040998` | `Dedekind.M7_exact` | `Dedekind/Data/M7exact.lean` |
 | Monotone maps from the 4-cube to any finite lattice, as a sum over one table | `Dedekind.Collapse.card_cube4` | `Dedekind/Collapse.lean` |
 | The same for `M(n + 4)`, for every `n` | `Dedekind.Collapse.M_add_four` | `Dedekind/Collapse.lean` |
+| `M(n + 4)` without the table, for every `n` | `Dedekind.Quotient.M_add_four_trace` | `Dedekind/Quotient.lean` |
 
 ## What has to be trusted
 
@@ -45,19 +57,23 @@ There is no `sorry` and no `axiom` declaration. "Standard" means `propext`, `Cla
 | Theorem | Standard axioms | `native_decide` steps |
 |---|---|---|
 | `card_monotone_eight`, `card_antichain_eight` | 3 | 19 |
-| `card_monotone_ten_modEq`, `card_antichain_ten_modEq` | 3 | 167 |
+| `M(10)` modulo 64 | 3 | 968 |
+| `M(10)` modulo 302400 | 3 | 1135 |
+| `M(10)` modulo 151200 | 3 | 655 |
+| `M(10)` modulo 75600 | 3 | 167 |
 | `Dedekind.M7_exact` | 3 | 1 |
-| General theorems (`card_cube4`, `M_add_four`, `γ_eq_Gr`, `K_iso`, `Rep.term_eq`, `M_eq_antichains`, `Cert.sound`, ...) | 3 | 0 |
+| General theorems (`card_cube4`, `M_add_four`, `γ_eq_Gr`, `K_iso`, `Rep.term_eq`, `M_eq_antichains`, `Cert.sound_mod`, `count_grid`, `trace_quotient`, ...) | 3 | 0 |
 
 **Why `native_decide`.** The general theorems reduce a count over 2^256 candidate functions to finite checks that still take minutes of
 compiled code, so we run them as compiled code instead of replaying them in Lean's kernel.
 
 **What this means.** Each `native_decide` step adds one axiom, which says that a compiled program returned `true`. The numerical theorems
-therefore trust, besides Lean's kernel, also Lean's compiler and runtime and the C compiler shipped with Lean. The library
-`DedekindCompute` is precompiled to native code (`precompileModules`, `-O3`). The programs themselves are proved correct in Lean.
+therefore trust, besides Lean's kernel, also Lean's compiler and runtime and the C compiler shipped with Lean. The libraries
+`DedekindCompute`, `DedekindFast`, `DedekindGrid`, `DedekindSplit` and `DedekindHalf` are precompiled to native code (`precompileModules`, `-O3`). The programs themselves are proved correct in Lean.
 A kernel-only proof of the numerical results is not given here.
 
-The Python scripts and JSON files in `gen/` only propose certificates. Nothing in them is trusted.
+The Python scripts and JSON files in `gen/` only proposed the certificates for the part modulo 75600. Nothing in them is trusted. The search programs
+for the certificates modulo 32 and 64 are not included; Lean checks the certificates without them, and recomputes every count.
 
 ## Build
 
@@ -66,27 +82,27 @@ You need [elan](https://github.com/leanprover/elan); it installs Lean 4.33.0 by 
 ```
 lake exe cache get
 lake build Dedekind.Main8     # M(8) only
-lake lean Main.lean           # shows the statement's axioms
-lake build                    # everything, including M(10) mod 75600
+lake lean Main.lean           # shows the statement and its axioms
+lake build                    # M(8), M(7), M(10) mod 75600, general theorems
+lake build Dedekind.Main32    # M(10) mod 151200
+bash build.sh                 # everything, including M(10) mod 302400
 ```
 
-Measured with 4 cores and 15 GB of memory, with Mathlib taken from its cache:
+**Memory.** One count for the proof modulo 64 needs about 11 GB. On a machine with 16 GB use `build.sh`, which runs the heavy counts one at a time,
+and not `lake build Dedekind.Main64`, which could start several at once. Plain `lake build` leaves this part out on purpose.
 
-| Target | Wall time | Notes |
-|---|---|---|
-| `Dedekind.Main8` | about 4 minutes | about 7 minutes of CPU time; the 8 numerical jobs take 29 to 67 seconds each |
-| everything | about 22 to 25 minutes | up to about 5 GB; one count for `M(10)` alone takes 16 to 20 minutes |
-| `Main.lean`, once `Dedekind.Main8` is built | about 4 seconds | the `Fintype` instance is only an argument; nothing is enumerated |
+Measured from scratch on 4 cores and 16 GB, with Mathlib from its cache (26 December 2026): `lake build` took 12 minutes, `Dedekind.Main32` after it another
+26 minutes, and all of `build.sh` 93 minutes, of which the last 8 are the negative controls. `M(8)` alone takes about 4 minutes.
 
-Further checks:
+Further checks. The first four work after a plain `lake build`; the last two need the full build.
 
 ```
 lake lean checks/AxiomsMain8.lean      # axioms of the M(8) theorems
-lake lean checks/AxiomsMain10.lean     # axioms of the M(10) theorems
 lake lean checks/AxiomsM8.lean         # axioms of the general theorems behind M(8)
-lake lean checks/AxiomsM10.lean        # number of native_decide steps, M(10) and M(7)
 lake lean checks/NegativeM8.lean       # wrong value, wrong weight, missing class: refused
 lake lean checks/NegativeCert.lean     # wrong residue, missing subgroup, wrong weight: refused
+lake lean checks/AxiomsCount.lean      # number of native_decide axioms for each main theorem
+lake build Neg64                       # the same kind of controls for the proof modulo 64
 ```
 
 ## How the proof of `M(8)` works
@@ -101,6 +117,14 @@ lake lean checks/NegativeCert.lean     # wrong residue, missing subgroup, wrong 
 
 The residues of `M(10)` use another route. A `p`-group acts on the monotone functions, and orbits of size at least `p^k` do not matter
 modulo `p^k`, so `M(10)` mod `p^k` is a weighted sum of fixed-point counts of large subgroups (`Orbit`, `Family`, `Sylow`, `Count`, `Sym`).
+
+For the powers of 2 the group is a Sylow 2-subgroup of `S_10` times the duality, of order 512. The certificate modulo 64 lists its 16468 subgroups of order
+at least 16 (`Data/M10mod64Cert.lean`). The counts for orders 32 and up come from the proof modulo 32. There are 456 new counts for
+order 16. They are needed only modulo 64 (`SylowMod.lean`):
+
+- 440 by a counter that splits into independent parts and uses symmetry (`Split.lean`);
+- 14, for groups that contain two disjoint swaps, by a sum over a lattice of invariant functions of six variables (`FoldSum.lean`, `FoldLink.lean`);
+- 2 from the count for a larger group and counts with prescribed values (`Half.lean`).
 
 See [FAQ.md](FAQ.md) for the relation to other methods, scaling and speed.
 
@@ -123,19 +147,22 @@ none of their code is used here.
 - **General splitting of `n + k` variables:** P. De Causmaecker, S. De Wannemacker, *On the number of antichains of sets in a finite universe*,
   [arXiv:1407.4288](https://arxiv.org/abs/1407.4288) (2014), Theorem 6.9.
 - **Formal proof of M(7):** J. K. Fichte, S. Szeider, *count-catcher: Lean Theorems from Model Counting Certificates*,
-  [arXiv:2610.36196](https://arxiv.org/abs/2610.36196). It also uses compiled evaluation. See "Related work" below.
-- **Residues of M(10):** mod 16 and mod 27, and the weighted small-orbit method, were published by C. D. Long,
-  [order-theory/dedekind](https://github.com/long-mathematics/order-theory/tree/main/dedekind) (8 December 2026); mod 27 first by GitHub user calgulbenkian,
-  [V3R1T4S pull request 1166](https://github.com/elder-plinius/V3R1T4S/pull/1166) (November 2026); mod 5 and mod 7 by B. Pawelski, A. Szepietowski
-  and B. Szepietowski, *Congruences for Dedekind numbers*, [arXiv:2611.13887](https://arxiv.org/abs/2611.13887). We did not find the residue mod 25
-  elsewhere. All are proved here from the definition; none is taken from these sources.
+  [arXiv:2610.36196](https://arxiv.org/abs/2610.36196). It also uses compiled evaluation. See "Related work" above.
+- **Residues of M(10).** These residues were public before our proofs. The proofs use no value from these sources:
+  - mod 27: GitHub user calgulbenkian, [V3R1T4S pull request 1166](https://github.com/elder-plinius/V3R1T4S/pull/1166) (18 November 2026);
+  - mod 16 and mod 27, with the weighted small-orbit method and the duality: C. D. Long,
+    [order-theory/dedekind](https://github.com/long-mathematics/order-theory/tree/main/dedekind) (8 December 2026);
+  - mod 25 and mod 32, combined as 86416 mod 151200: GitHub user taloscoreagent,
+    [unsolved-science pull request 3628](https://github.com/Okidoki9903/unsolved-science/pull/3628) (10 December 2026);
+  - mod 5 and mod 7: B. Pawelski, A. Szepietowski and B. Szepietowski, *Congruences for Dedekind numbers*,
+    [arXiv:2611.13887](https://arxiv.org/abs/2611.13887).
 - **Vanishing lemma** (`LemmaZ.lean`, untwisted case): P. J. Cameron, P. Frankl, W. M. Kantor, *Intersecting families of finite sets and
   fixed-point-free 2-elements*, European J. Combin. 10 (1989), 149–160, who credit Isbell.
 - **The definition of `M`** agrees with the one in [formal-conjectures](https://github.com/google-deepmind/formal-conjectures).
 - [Mathlib](https://github.com/leanprover-community/mathlib4) and Lean 4.
 
-The search for earlier formal proofs, in December 2026, used AI-assisted searches of the web, of GitHub and of the public channels of the Lean Zulip.
-Open GitHub pull requests and the Archive of Formal Proofs were not searched directly. Corrections are welcome: please open an issue.
+The searches for earlier formal proofs and earlier residues, in December 2026, used AI-assisted searches of the web, GitHub, arXiv, OEIS and the public
+channels of the Lean Zulip. They were not exhaustive; for example, the Archive of Formal Proofs was not searched directly. Corrections are welcome: please open an issue.
 
 ## License and citation
 

@@ -1,9 +1,11 @@
 {
-  "title": "A Lean 4 formalization of the eighth Dedekind number",
+  "title": "Dedekind numbers in Lean 4: M(8) exactly and M(10) modulo 302400",
   "upload_type": "software",
-  "description": "<p>Lean 4 proofs, built on Mathlib, of two statements about Dedekind numbers. M(n) is the number of monotone Boolean functions of n variables, equivalently the number of antichains of subsets of an n-element set.</p><ul><li>M(8) = 56130437228687557907788 (the value was first computed by D. Wiedemann, 1991).</li><li>M(10) &equiv; 10816 (mod 75600).</li></ul><p>Both are proved from the definition. The general theorems use only Lean's three standard axioms. The numerical theorems also use <code>native_decide</code> (19 steps for M(8), 167 for M(10)), so they trust Lean's compiler and runtime in addition to its kernel.</p><p>To the best of our knowledge, M(8) has not previously been formally verified in Lean or any other proof assistant; the largest previously verified value we are aware of is M(7) (Fichte&ndash;Szeider, 2026).</p><p><strong>AI disclosure.</strong> The author proposed ideas, chose the directions and guided the work. An AI system (Claude, Anthropic) wrote the Lean code, worked out the detailed arguments and proofs, did the computations and drafted the text. The code and the proofs have not been checked in full by a human expert. The author takes full responsibility for the content.</p>",
+  "description": "<p>Lean 4 proofs, built on Mathlib, of statements about Dedekind numbers. M(n) is the number of monotone Boolean functions of n variables, equivalently the number of antichains of subsets of an n-element set.</p><ul><li>M(8) = 56130437228687557907788 (the value was first computed by D. Wiedemann, 1991).</li><li>M(10) &equiv; 48 (mod 64), and M(10) &equiv; 237616 (mod 302400).</li></ul><p>All are proved from the definition. The general theorems use only Lean's three standard axioms. The numerical theorems also use <code>native_decide</code> (19 steps for M(8), 1135 for M(10) modulo 302400), so they trust Lean's compiler and runtime in addition to its kernel.</p><p>To the best of our knowledge, M(8) has not previously been formally verified in Lean or any other proof assistant; the largest previously verified value we are aware of is M(7) (Fichte&ndash;Szeider, 2026). The residues of M(10) modulo 16, 27, 25, 32 and 7 were public before; the README gives the credits. Version 1.0.0 wrongly said that no earlier source for the residue modulo 25 had been found.</p><p><strong>AI disclosure.</strong> The author proposed ideas, chose the directions and guided the work. An AI system (Claude, Anthropic) wrote the Lean code, worked out the detailed arguments and proofs, did the computations and drafted the text. The code and the proofs have not been checked in full by a human expert. The author takes full responsibility for the content.</p>",
   "creators": [
-    { "name": "Ashkenazi, Rotem" }
+    {
+      "name": "Ashkenazi, Rotem"
+    }
   ],
   "license": "Apache-2.0",
   "access_right": "open",
@@ -18,9 +20,40 @@
     "formal verification"
   ],
   "related_identifiers": [
-    { "identifier": "arXiv:2304.00895", "relation": "cites", "scheme": "arxiv" },
-    { "identifier": "arXiv:2610.36196", "relation": "cites", "scheme": "arxiv" },
-    { "identifier": "arXiv:2611.13887", "relation": "cites", "scheme": "arxiv" },
-    { "identifier": "10.1007/BF00385808", "relation": "cites", "scheme": "doi" }
+    {
+      "identifier": "arXiv:2304.00895",
+      "relation": "cites",
+      "scheme": "arxiv"
+    },
+    {
+      "identifier": "arXiv:2610.36196",
+      "relation": "cites",
+      "scheme": "arxiv"
+    },
+    {
+      "identifier": "arXiv:2611.13887",
+      "relation": "cites",
+      "scheme": "arxiv"
+    },
+    {
+      "identifier": "10.1007/BF00385808",
+      "relation": "cites",
+      "scheme": "doi"
+    },
+    {
+      "identifier": "https://github.com/long-mathematics/order-theory",
+      "relation": "cites",
+      "scheme": "url"
+    },
+    {
+      "identifier": "https://github.com/elder-plinius/V3R1T4S/pull/1166",
+      "relation": "cites",
+      "scheme": "url"
+    },
+    {
+      "identifier": "https://github.com/Okidoki9903/unsolved-science/pull/3628",
+      "relation": "cites",
+      "scheme": "url"
+    }
   ]
 }

@@ -30,21 +30,25 @@ in Lean this is convenient: for `M(8)` the lattice has only 168 elements and the
 The general theorems (`M_add_four`, `K_iso`, `Rep.term_eq`) hold for every `n`. Only the tables and the list of classes are specific to `n = 4`.
 
 - **M(9)** needs the lattice of monotone functions of 5 variables, with 7581 elements. The obstacle is memory. By our estimate the table of the
-  largest interval alone takes about 4 TB, so it would have to be cut into tiles. This has not been done.
+  largest interval alone takes about 4 TB. A second formula, proved here for every `n` (`M_add_four_trace`), needs no such table, but the amount of
+  arithmetic is still too large to run inside Lean.
 - **M(10)** needs the lattice with 7828354 elements. That is far beyond this method as it stands. The exact value of `M(10)` is unknown, and only
-  its residue mod 75600 is proved here.
+  its residue mod 302400 is proved here.
 
 ## Where does the build time go?
 
 `M(8)` is not the slow part. Built from scratch on 4 cores, with Mathlib from its cache, it takes about 4 minutes; the 8 numerical jobs take about
-6 minutes of CPU time together. The whole repository takes about 22 to 25 minutes, and one fixed-point count for `M(10)` takes 16 to 20 of them.
+6 minutes of CPU time together. Plain `lake build` takes about 12 minutes. The proof
+modulo 64 is the slow part: together with the proof modulo 32 it brings the total to about an hour and a half, and its heaviest count needs about 11 GB
+of memory.
 
 ## Which data representation is used?
 
 - **M(8).** The 168 lattice elements are indices of type `Nat`, with order, meet and join in flat arrays. Table entries fit in 64 bits (they are at most
   168^5, about 1.3 · 10^11), but a product of two of them may not, so the final sums can use big integers.
-- **M(10).** A set of points of the 10-cube is one `Nat` of 1024 bits. Counting branches on one point and stores the results in a hash map. The
-  largest count stores 6.4 million states, reduced by symmetries that are checked in Lean.
+- **M(10).** A set of points of the 10-cube is a 1024-bit set. Counting branches on one point and stores the results in a hash map, up to symmetries
+  that are checked in Lean. The first version of the counter keeps a set as one `Nat`; the later ones compress it to a few `UInt64` words. The largest
+  hash maps hold millions of states.
 
 ## Could it be faster?
 
@@ -53,7 +57,7 @@ Probably. We have not tried the following, so these are guesses:
 - `UInt64` arrays for the table entries, with 128-bit accumulation, instead of boxed `Nat` arrays. Overflow bounds would have to be proved.
 - Building the table by zeta transforms on the lattice instead of directly.
 - Using the symmetries of each interval inside its term.
-- For the residues, fixed-width words for the 1024-bit sets. There the hash map may matter more than the arithmetic.
+- For the residues, a more compact hash map, because the heaviest counts are limited by memory.
 
 ## Could `native_decide` be avoided?
 

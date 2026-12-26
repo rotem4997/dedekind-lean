@@ -10,3 +10,21 @@ precompileModules = true
 moreLeancArgs = ["-O3"]
 [[lean_lib]]
 name = "Dedekind"
+[[lean_lib]]
+name = "DedekindFast"
+precompileModules = true
+moreLeancArgs = ["-O3"]
+[[lean_lib]]
+name = "DedekindGrid"
+precompileModules = true
+moreLeancArgs = ["-O3"]
+[[lean_lib]]
+name = "DedekindSplit"
+precompileModules = true
+moreLeancArgs = ["-O3"]
+[[lean_lib]]
+name = "DedekindHalf"
+precompileModules = true
+moreLeancArgs = ["-O3"]
+[[lean_lib]]
+name = "Neg64"

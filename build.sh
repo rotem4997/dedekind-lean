@@ -1,5 +1,5 @@
 #!/bin/bash
-# Builds everything on 4 cores and 16 GB. The memory-heavy counts run one at a time (lane A), next to the lattice sums, which
+# Builds everything up to modulo 302400 on 4 cores and 16 GB. The memory-heavy counts run one at a time (lane A), next to the lattice sums, which
 # need little memory (lane B). A plain `lake build Dedekind.Main64` could start several heavy counts at once and run out of memory.
 # Run `lake exe cache get` first. The logs go to .lake/log.*
 mkdir -p .lake

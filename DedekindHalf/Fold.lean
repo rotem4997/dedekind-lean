@@ -50,7 +50,8 @@ def probe (H : Array Nat) (hi lo : Nat) : Nat → Nat → Nat
   | 0, _ => 0
   | k + 1, s =>
     let a := H[2 * s]!
-    if a % 4294967296 = hi && H[2 * s + 1]! = lo then a / 4294967296 - 1 else probe H hi lo k ((s + 1) % 1048576)
+    -- a shift and a mask: the literal `2 ^ 32` would be built again from a string at each call
+    if a &&& 4294967295 = hi && H[2 * s + 1]! = lo then a >>> 32 - 1 else if a = 0 then 0 else probe H hi lo k ((s + 1) % 1048576)
 
 @[inline] def posOf (H : Array Nat) (m : UInt64) : Nat :=
   probe H (m >>> (32 : UInt64)).toNat (m &&& (0xffffffff : UInt64)).toNat H.size (slot m)

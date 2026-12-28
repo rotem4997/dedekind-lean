@@ -1,6 +1,14 @@
 # Changelog
 
-## 1.1.0
+## 1.2.0
+
+- New: `M(10) ≡ 48 (mod 128)`, hence `M(10) ≡ 237616 (mod 604800)` (`Dedekind/Main128.lean`).
+- New: `M(10) ≡ 16 (mod 81)` (`Dedekind/Main81.lean`), hence `M(10) ≡ 842416 (mod 1814400)` (`Dedekind/Main1814400.lean`).
+- New general theorems for counts of fixed points: `TwoTwist`, `PairLink`, `PairS`, `Klein`, `Wreath`, `Quad`, `Cube`, `Rot`.
+- Changed: one check inside `DedekindHalf/Fold.lean` is faster. The statements that use it are the same.
+- The repository is now called `dedekind-lean`; the old address redirects.
+
+## 1.1.0 (26 December 2026)
 
 - New: `M(10) ≡ 48 (mod 64)`, hence `M(10) ≡ 237616 (mod 302400)` (`Dedekind/Main64.lean`).
 - New: `M(10) ≡ 86416 (mod 151200)`; 16 divides `M(10)` and 32 does not (`Dedekind/Main32.lean`).

@@ -30,25 +30,25 @@ lemma J8_lt : ∀ e ∈ J8, e.1 < 168 ∧ e.2.1 < 168 := by native_decide
 lemma J8_sum : (J8.map fun e => e.2.2.1 * e.2.2.2).sum = 56130437228687557907788 := by
   native_decide
 
-noncomputable def KK (e : ℕ × ℕ) : ℕ := K (φ4 e.1) (φ4 e.2)
+noncomputable def KE (e : ℕ × ℕ) : ℕ := K (φ4 e.1) (φ4 e.2)
 
 lemma P4_mem (e : ℕ × ℕ) : e ∈ P4 ↔ (e.1 < 168 ∧ e.2 < 168) ∧ T4.leF e.1 e.2 = true := by
   obtain ⟨x, y⟩ := e
   simp [P4]
 
-lemma KK_r4 {e : ℕ × ℕ} (he : e ∈ P4) : KK (r4 e) = KK e := by
+lemma KE_r4 {e : ℕ × ℕ} (he : e ∈ P4) : KE (r4 e) = KE e := by
   obtain ⟨h1, h2, p, h | h⟩ := r4_ok e he
   all_goals obtain ⟨⟨hx, hy⟩, -⟩ := (P4_mem e).1 he
   · have e1 : φ4 (r4 e).1 = permIso p (φ4 e.1) := by
       ext v; rw [φ4_apply h1, (h v).1, ← φ4_apply hx]; rfl
     have e2 : φ4 (r4 e).2 = permIso p (φ4 e.2) := by
       ext v; rw [φ4_apply h2, (h v).2, ← φ4_apply hy]; rfl
-    rw [KK, e1, e2, K_iso]; rfl
+    rw [KE, e1, e2, K_iso]; rfl
   · have e1 : φ4 (r4 e).1 = permIso p (neg (φ4 e.2)) := by
       ext v; rw [φ4_apply h1, (h v).1, ← φ4_apply hy]; rfl
     have e2 : φ4 (r4 e).2 = permIso p (neg (φ4 e.1)) := by
       ext v; rw [φ4_apply h2, (h v).2, ← φ4_apply hx]; rfl
-    rw [KK, e1, e2, K_iso, K_neg]; rfl
+    rw [KE, e1, e2, K_iso, K_neg]; rfl
 
 lemma P4_nodup : P4.Nodup := by
   unfold P4
@@ -57,7 +57,7 @@ lemma P4_nodup : P4.Nodup := by
     List.nodup_range
 
 set_option linter.constructorNameAsVariable false in
-lemma M8_eq_sum : M 8 = (P4.map KK).sum := by
+lemma M8_eq_sum : M 8 = (P4.map KE).sum := by
   rw [show (8 : ℕ) = 4 + 4 from rfl, M_add_four, rep4.sum, T4_N]
   simp_rw [rep4.sum, T4_N]
   rw [← sum_product', ← List.sum_toFinset _ P4_nodup]
@@ -78,7 +78,7 @@ lemma jobs_ok : job T4 J8 = true := by
   simp only [J8, job_app, job8_0, job8_1, job8_2, job8_3, job8_4, job8_5, job8_6, job8_7,
     Bool.and_self]
 
-lemma job_val {e : ℕ × ℕ × ℕ × ℕ} (he : e ∈ J8) : KK (e.1, e.2.1) = e.2.2.2 := by
+lemma job_val {e : ℕ × ℕ × ℕ × ℕ} (he : e ∈ J8) : KE (e.1, e.2.1) = e.2.2.2 := by
   have h := jobs_ok
   simp only [job, List.all_eq_true, Bool.and_eq_true, beq_iff_eq, bne_iff_ne] at h
   obtain ⟨h1, h2⟩ := h e he
@@ -97,9 +97,9 @@ lemma sum_flat (F : ℕ × ℕ → ℕ) (l : List (ℕ × ℕ × ℕ × ℕ)) :
 /-- **The eighth Dedekind number.** -/
 theorem M8_exact : M 8 = 56130437228687557907788 := by
   rw [M8_eq_sum, ← J8_sum]
-  rw [show P4.map KK = (P4.map r4).map KK by
-    rw [List.map_map]; exact List.map_congr_left fun e he => (KK_r4 he).symm]
-  rw [((List.isPerm_iff.1 classes_ok).map KK).sum_eq, sum_flat]
+  rw [show P4.map KE = (P4.map r4).map KE by
+    rw [List.map_map]; exact List.map_congr_left fun e he => (KE_r4 he).symm]
+  rw [((List.isPerm_iff.1 classes_ok).map KE).sum_eq, sum_flat]
   exact congrArg List.sum (List.map_congr_left fun e he => by rw [job_val he])
 
 end Dedekind.Collapse

@@ -33,13 +33,16 @@ The general theorems (`M_add_four`, `K_iso`, `Rep.term_eq`) hold for every `n`. 
   largest interval alone takes about 4 TB. A second formula, proved here for every `n` (`M_add_four_trace`), needs no such table, but the amount of
   arithmetic is still too large to run inside Lean.
 - **M(10)** needs the lattice with 7828354 elements. That is far beyond this method as it stands. The exact value of `M(10)` is unknown, and only
-  its residue mod 302400 is proved here.
+  its residue mod 1814400 is proved here.
 
 ## Where does the build time go?
 
-`M(8)` is not the slow part. Built from scratch on 4 cores, with Mathlib from its cache, it takes about 4 minutes; the 8 numerical jobs take about
+`M(8)` is not the slow part. The proof modulo 128 is: its 159 count files take about 30 hours in total, the longest 5.2 hours. The proof modulo 81 has
+three long programs, about two and a half hours together.
+
+For the rest, `M(8)` is cheap. Built from scratch on 4 cores, with Mathlib from its cache, it takes about 4 minutes; the 8 numerical jobs take about
 6 minutes of CPU time together. Plain `lake build` takes about 12 minutes. The proof
-modulo 64 is the slow part: together with the proof modulo 32 it brings the total to about an hour and a half, and its heaviest count needs about 11 GB
+modulo 64 is the heaviest of these: together with the proof modulo 32 it brings the total to about an hour and a half, and its heaviest count needs about 11 GB
 of memory.
 
 ## Which data representation is used?

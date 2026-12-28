@@ -1,28 +1,28 @@
-# Dedekind numbers in Lean 4: M(8) exactly, M(10) modulo 302400
+# Dedekind numbers in Lean 4: M(8) exactly, M(10) modulo 1814400
 
 `M(n)` is the number of monotone Boolean functions of `n` variables. It is also the number of antichains of subsets of an
 `n`-element set. This repository contains Lean 4 proofs, on top of Mathlib, of
 
 - **`M(8) = 56130437228687557907788`**, and
-- **`M(10) ≡ 48 (mod 64)`**, and with it **`M(10) ≡ 237616 (mod 302400)`**, where 302400 = 2^6 · 3^3 · 5^2 · 7.
+- **`M(10) ≡ 48 (mod 128)`** and **`M(10) ≡ 16 (mod 81)`**, and with them **`M(10) ≡ 842416 (mod 1814400)`**, where 1814400 = 2^7 · 3^4 · 5^2 · 7.
 
 All are proved from the definition. The exact value of `M(10)` is not known. The statements use only Lean core and Mathlib definitions, for example
-([`Main.lean`](Main.lean) and [`Dedekind/Main64.lean`](Dedekind/Main64.lean)):
+([`Main.lean`](Main.lean) and [`Dedekind/Main1814400.lean`](Dedekind/Main1814400.lean)):
 
 ```lean
 theorem dedekind_eight [Fintype {f : (Fin 8 → Bool) → Bool // Monotone f}] :
     Fintype.card {f : (Fin 8 → Bool) → Bool // Monotone f} = 56130437228687557907788
 
-theorem natCard_monotone_ten_modEq_64 :
-    Nat.card {f : (Fin 10 → Bool) → Bool // Monotone f} ≡ 48 [MOD 64]
+theorem natCard_monotone_ten_modEq_1814400 :
+    Nat.card {f : (Fin 10 → Bool) → Bool // Monotone f} ≡ 842416 [MOD 1814400]
 ```
 
 The value of `M(8)` is due to Wiedemann (1991); the formal proof is what is new here. To the best of our knowledge, `M(8)` has not
 previously been formally verified in Lean or any other proof assistant; the largest previously verified value we are aware of is
 `M(7)` (Fichte–Szeider, 2026).
 
-For `M(10)` modulo 64, we are not aware of an earlier statement. The residues modulo 16, 27, 25, 32 and 7 were public before; see
-[Credits](#credits). Version 1.0.0 proved `M(10)` modulo 75600; see [CHANGELOG.md](CHANGELOG.md).
+For `M(10)` modulo 64 (version 1.1.0), 128 and 81, we are not aware of an earlier statement by others. The residues modulo 16, 27, 25, 32
+and 7 were public before; see [Credits](#credits). For the earlier versions see [CHANGELOG.md](CHANGELOG.md).
 
 ## AI disclosure
 
@@ -38,6 +38,11 @@ The rebuilds, axiom counts and negative controls reported below were also run by
 |---|---|---|
 | `M(8)` as a number of monotone functions | `card_monotone_eight`, `natCard_monotone_eight` | `Dedekind/Main8.lean` |
 | `M(8)` as a number of antichains | `card_antichain_eight` | `Dedekind/Main8.lean` |
+| `M(10)` ≡ 842416 (mod 1814400), monotone functions | `card_monotone_ten_modEq_1814400`, `natCard_monotone_ten_modEq_1814400` | `Dedekind/Main1814400.lean` |
+| `M(10)` ≡ 842416 (mod 1814400), antichains | `card_antichain_ten_modEq_1814400` | `Dedekind/Main1814400.lean` |
+| `M(10)` ≡ 48 (mod 128) | `natCard_monotone_ten_modEq_128` | `Dedekind/Main128.lean` |
+| `M(10)` ≡ 237616 (mod 604800) | `natCard_monotone_ten_modEq_604800` and two more forms | `Dedekind/Main128.lean` |
+| `M(10)` ≡ 16 (mod 81) | `natCard_monotone_ten_modEq_81` | `Dedekind/Main81.lean` |
 | `M(10)` ≡ 48 (mod 64) | `natCard_monotone_ten_modEq_64` | `Dedekind/Main64.lean` |
 | `M(10)` ≡ 237616 (mod 302400), monotone functions | `card_monotone_ten_modEq_302400`, `natCard_monotone_ten_modEq_302400` | `Dedekind/Main64.lean` |
 | `M(10)` ≡ 237616 (mod 302400), antichains | `card_antichain_ten_modEq_302400` | `Dedekind/Main64.lean` |
@@ -57,23 +62,28 @@ There is no `sorry` and no `axiom` declaration. "Standard" means `propext`, `Cla
 | Theorem | Standard axioms | `native_decide` steps |
 |---|---|---|
 | `card_monotone_eight`, `card_antichain_eight` | 3 | 19 |
+| `M(10)` modulo 1814400 | 3 | 1425 |
+| `M(10)` modulo 604800 | 3 | 1418 |
+| `M(10)` modulo 128 | 3 | 1251 |
+| `M(10)` modulo 81 | 3 | 18 |
 | `M(10)` modulo 64 | 3 | 968 |
 | `M(10)` modulo 302400 | 3 | 1135 |
 | `M(10)` modulo 151200 | 3 | 655 |
 | `M(10)` modulo 75600 | 3 | 167 |
 | `Dedekind.M7_exact` | 3 | 1 |
-| General theorems (`card_cube4`, `M_add_four`, `γ_eq_Gr`, `K_iso`, `Rep.term_eq`, `M_eq_antichains`, `Cert.sound_mod`, `count_grid`, `trace_quotient`, ...) | 3 | 0 |
+| General theorems (`card_cube4`, `M_add_four`, `γ_eq_Gr`, `K_iso`, `Rep.term_eq`, `M_eq_antichains`, `Cert.sound_mod`, `count_grid`, `count_cube`, `trace_quotient`, ...) | 3 | 0 |
 
 **Why `native_decide`.** The general theorems reduce a count over 2^256 candidate functions to finite checks that still take minutes of
 compiled code, so we run them as compiled code instead of replaying them in Lean's kernel.
 
 **What this means.** Each `native_decide` step adds one axiom, which says that a compiled program returned `true`. The numerical theorems
 therefore trust, besides Lean's kernel, also Lean's compiler and runtime and the C compiler shipped with Lean. The libraries
-`DedekindCompute`, `DedekindFast`, `DedekindGrid`, `DedekindSplit` and `DedekindHalf` are precompiled to native code (`precompileModules`, `-O3`). The programs themselves are proved correct in Lean.
+`DedekindCompute`, `DedekindFast`, `DedekindGrid`, `DedekindSplit`, `DedekindHalf`, `DedekindPar`, `DedekindTwo`, `DedekindPair`, `DedekindMore` and
+`DedekindRot` are precompiled to native code (`precompileModules`, `-O3`). The programs themselves are proved correct in Lean.
 A kernel-only proof of the numerical results is not given here.
 
 The Python scripts and JSON files in `gen/` only proposed the certificates for the part modulo 75600. Nothing in them is trusted. The search programs
-for the certificates modulo 32 and 64 are not included; Lean checks the certificates without them, and recomputes every count.
+for the certificates modulo 32, 64, 128 and 81 are not included; Lean checks the certificates without them, and recomputes every count.
 
 ## Build
 
@@ -85,16 +95,21 @@ lake build Dedekind.Main8     # M(8) only
 lake lean Main.lean           # shows the statement and its axioms
 lake build                    # M(8), M(7), M(10) mod 75600, general theorems
 lake build Dedekind.Main32    # M(10) mod 151200
-bash build.sh                 # everything, including M(10) mod 302400
+bash build.sh                 # M(10) mod 302400 and everything above (about an hour and a half)
+bash build128.sh              # then M(10) mod 128 and mod 604800 (more than a day)
+bash build81.sh               # then M(10) mod 81 and mod 1814400 (about two and a half hours)
 ```
 
-**Memory.** One count for the proof modulo 64 needs about 11 GB. On a machine with 16 GB use `build.sh`, which runs the heavy counts one at a time,
-and not `lake build Dedekind.Main64`, which could start several at once. Plain `lake build` leaves this part out on purpose.
+**Memory.** One count for the proof modulo 64 needs about 11 GB, and one program for the proof modulo 81 about 13 GB. On a machine with 16 GB use the
+three scripts, which run the heavy counts one at a time, and not `lake build Dedekind.Main1814400`, which could start several at once. Plain
+`lake build` leaves these parts out on purpose.
 
 Measured from scratch on 4 cores and 16 GB, with Mathlib from its cache (26 December 2026): `lake build` took 12 minutes, `Dedekind.Main32` after it another
 26 minutes, and all of `build.sh` 93 minutes, of which the last 8 are the negative controls. `M(8)` alone takes about 4 minutes.
+The parts modulo 128 and modulo 81 were built in steps (27 and 28 December 2026), several files at a time, and not in one run from scratch. The times of
+the 159 count files modulo 128 add up to about 30 hours; the longest took 5.2 hours.
 
-Further checks. The first four work after a plain `lake build`; the last two need the full build.
+Further checks. The first four work after a plain `lake build`; the others need the scripts.
 
 ```
 lake lean checks/AxiomsMain8.lean      # axioms of the M(8) theorems
@@ -102,7 +117,10 @@ lake lean checks/AxiomsM8.lean         # axioms of the general theorems behind M
 lake lean checks/NegativeM8.lean       # wrong value, wrong weight, missing class: refused
 lake lean checks/NegativeCert.lean     # wrong residue, missing subgroup, wrong weight: refused
 lake lean checks/AxiomsCount.lean      # number of native_decide axioms for each main theorem
+lake lean checks/AxiomsMain1814400.lean  # all axioms modulo 1814400; output saved in checks/axioms1814400.txt
 lake build Neg64                       # the same kind of controls for the proof modulo 64
+lake build Neg128                      # modulo 128 (after build128.sh; 23 minutes)
+lake build Neg81                       # modulo 81 (after build81.sh)
 ```
 
 ## How the proof of `M(8)` works
@@ -125,6 +143,19 @@ order 16. They are needed only modulo 64 (`SylowMod.lean`):
 - 440 by a counter that splits into independent parts and uses symmetry (`Split.lean`);
 - 14, for groups that contain two disjoint swaps, by a sum over a lattice of invariant functions of six variables (`FoldSum.lean`, `FoldLink.lean`);
 - 2 from the count for a larger group and counts with prescribed values (`Half.lean`).
+
+The certificate modulo 128 adds the subgroups of order 8 (`Data/M10mod128Cert.lean`), with 255 new counts in 159 files. Most use the same counter, some of
+them in pieces to save memory (`Par.lean`). The heavy ones use formulas, each a general theorem with the three standard axioms only:
+
+- two flipped pairs of variables with commuting twists (`TwoTwist.lean`, `TwoLink.lean`, `TwoSym.lean`);
+- a twisted exchange of two pairs, also with duality (`Pair.lean`, `PairLink.lean`, `PairS.lean`);
+- four variables under the regular Klein group (`Klein.lean`), and the dihedral group on two pairs (`Wreath.lean`);
+- two swaps and a duality (`Quad.lean`);
+- monotone maps from the 3 × 3 grid as a sum of squares over the centre (`Cube.lean`).
+
+For the powers of 3 the group is a Sylow 3-subgroup of `S_10`, of order 81. The certificate modulo 81 has 49 subgroups. The counts for orders 9 and up
+come from the proof modulo 27. The three new ones, for one, two and three disjoint 3-cycles, use one formula over all 7828354 monotone functions of six
+variables (`Rot.lean`, `RotLat.lean`, `RotZeta.lean`, `RotOne.lean`, `RotTwo.lean`).
 
 See [FAQ.md](FAQ.md) for the relation to other methods, scaling and speed.
 

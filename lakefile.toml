@@ -28,3 +28,27 @@ precompileModules = true
 moreLeancArgs = ["-O3"]
 [[lean_lib]]
 name = "Neg64"
+[[lean_lib]]
+name = "DedekindPar"
+precompileModules = true
+moreLeancArgs = ["-O3"]
+[[lean_lib]]
+name = "DedekindTwo"
+precompileModules = true
+moreLeancArgs = ["-O3"]
+[[lean_lib]]
+name = "DedekindPair"
+precompileModules = true
+moreLeancArgs = ["-O3"]
+[[lean_lib]]
+name = "DedekindMore"
+precompileModules = true
+moreLeancArgs = ["-O3"]
+[[lean_lib]]
+name = "DedekindRot"
+precompileModules = true
+moreLeancArgs = ["-O3"]
+[[lean_lib]]
+name = "Neg128"
+[[lean_lib]]
+name = "Neg81"

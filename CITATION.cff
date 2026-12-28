@@ -1,18 +1,18 @@
 cff-version: 1.2.0
 message: "If you use this software, please cite it as below."
 type: software
-title: "Dedekind numbers in Lean 4: M(8) exactly and M(10) modulo 302400"
+title: "Dedekind numbers in Lean 4: M(8) exactly and M(10) modulo 1814400"
 abstract: >-
   Lean 4 proofs that the eighth Dedekind number M(8), the number of monotone
   Boolean functions of 8 variables, equals 56130437228687557907788, and that
-  M(10) is congruent to 48 modulo 64 and to 237616 modulo 302400. The numerical theorems use
+  M(10) is congruent to 48 modulo 128, to 16 modulo 81 and to 842416 modulo 1814400. The numerical theorems use
   native_decide.
 authors:
   - family-names: Ashkenazi
     given-names: Rotem
-version: 1.1.0
+version: 1.2.0
 license: Apache-2.0
-repository-code: "https://github.com/rotem4997/dedekind-m8-lean"
+repository-code: "https://github.com/rotem4997/dedekind-lean"
 keywords:
   - Dedekind numbers
   - monotone Boolean functions
